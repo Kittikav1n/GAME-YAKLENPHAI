@@ -1,26 +1,517 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/ylp/fonts/chakra-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/ylp/fonts/chakra-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("/ylp/fonts/pixelify.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Chonburi;
+  src: url("/ylp/fonts/chonburi.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --cream: #fff0cb;
+  --gold: #edb74f;
+  --ink: #202f2b;
+  --green: #294b40;
+  --red: #a5342d;
+  --muted: #cfcaaa;
+  --font-display: "Pixelify Sans", monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #172b27;
+  color: var(--cream);
+  font-family: "Chakra Petch", Tahoma, sans-serif;
+}
+
+:where(a, button, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+button, a { cursor: pointer; }
+
+.game-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  padding: 32px clamp(24px, 4.44vw, 64px) 28px;
+}
+
+.home-screen { padding-inline: clamp(24px, 3.33vw, 48px); }
+
+.street-scene, .street-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.street-scene {
+  position: fixed;
+  z-index: -1;
+  --street-image: url("/ylp/background-artwork-wide.png");
+}
+
+.street-scene::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background: linear-gradient(#172b2799, #172b2799), var(--street-image) center / cover no-repeat;
+  filter: blur(20px);
+}
+
+.street-art {
+  position: absolute;
+  inset: 0;
+  background: var(--street-image) center / contain no-repeat;
+}
+
+.street-shade { background: url("/ylp/scene-overlay.svg") center / 100% 100% no-repeat; }
+
+.game-header, .game-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.game-header { min-height: 44px; }
+
+.game-footer {
+  font-size: 15px;
+  min-height: 28px;
+  color: var(--muted);
+}
+
+.game-footer span:first-child {
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.home-brand, .sound-toggle, .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-brand strong {
+  font: 700 28px / 1 var(--font-display);
+}
+
+.home-brand span {
+  border-inline-start: 2px solid #edb74fa6;
+  padding-inline-start: 12px;
+}
+
+.sound-toggle {
+  background: var(--green) url("/ylp/sound.svg") left 16px center / 20px 20px no-repeat;
+  border: 1px solid var(--muted);
+  padding: 8px 16px 8px 48px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.sound-toggle[aria-pressed="false"] {
+  background-color: #172b27;
+}
+
+.home-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-block: 24px;
+  text-align: center;
+}
+
+.home-main h1 { width: min(100%, 600px); }
+
+.game-logo {
+  position: relative;
+  container-type: inline-size;
+  display: block;
+  aspect-ratio: 600 / 340;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cream);
+}
+
+.logo-art {
+  position: absolute;
+  inset: 0;
+  background:
+    url("/ylp/home-logo-accents.svg") center 60.24% / 90% 2.36% no-repeat,
+    url("/ylp/home-crest.svg") center top / 18% 25.88% no-repeat,
+    url("/ylp/home-logo-highlight.svg") center 26.78% / 88.66% 1.18% no-repeat,
+    url("/ylp/home-logo-face.svg") center 71.66% / 92.66% 64.71% no-repeat,
+    url("/ylp/home-logo-border.svg") center 73.17% / 94% 67.06% no-repeat,
+    url("/ylp/home-logo-frame.svg") center 81.66% / 97.34% 72.94% no-repeat,
+    url("/ylp/home-logo-shadow.svg") center 94.72% / 100% 77.64% no-repeat,
+    url("/ylp/home-logo.svg") center / 100% 100% no-repeat;
+}
+
+.logo-yak, .logo-phai, .logo-thai {
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.logo-yak { top: 27.06%; font-size: 13.33cqw; }
+.logo-phai { top: 44.71%; font-size: 18.67cqw; }
+.logo-yak, .logo-phai { text-shadow: 0.67cqw 1cqw #172b27; }
+
+.logo-thai {
+  top: 81.47%;
+  color: var(--gold);
+  font: 700 4cqw / 1.3 "Chakra Petch", Tahoma, sans-serif;
+}
+
+.home-tagline, .home-caption { text-shadow: 2px 3px #172b27; }
+.home-tagline { font-size: 20px; }
+.home-caption { color: var(--muted); }
+
+.home-menu {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 360px);
+}
+
+.menu-button {
+  --menu-face: url("/ylp/menu-gold.svg");
+  --menu-arrow: url("/ylp/menu-arrow.svg");
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 76px;
+  padding: 0 38px 8px;
+  color: var(--ink);
+  background:
+    var(--menu-arrow) left 28px top 24px / 12px 20px no-repeat,
+    linear-gradient(#fff0cb8c, #fff0cb8c) center top 8px / calc(100% - 32px) 4px no-repeat,
+    linear-gradient(#202f2b38, #202f2b38) center top 60px / calc(100% - 24px) 4px no-repeat,
+    var(--menu-face) center top 4px / calc(100% - 8px) 64px no-repeat,
+    url("/ylp/menu-edge.svg") center / 100% 100% no-repeat;
+  font-size: clamp(21px, 4.5vw, 26px);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu-button--cream {
+  --menu-face: url("/ylp/menu-cream.svg");
+  --menu-arrow: url("/ylp/menu-arrow-cream.svg");
+  color: var(--green);
+}
+
+.menu-button:hover, .submit-button:hover, .provider-button:hover { filter: brightness(1.08); }
+
+.back-link {
+  min-height: 44px;
+  padding-inline-start: 35px;
+  background: url("/ylp/back.svg") left center / 20px 30px no-repeat;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.back-link:hover { text-decoration: underline; }
+
+.auth-label { color: var(--gold); font: 700 17px / 1 var(--font-display); }
+
+.auth-main {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 592px);
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 6vw, 168px);
+  width: min(100%, 1240px);
+  margin-inline: auto;
+  padding-block: 30px;
+}
+
+.auth-brand {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.auth-brand::after {
+  content: "";
+  width: 24px;
+  aspect-ratio: 1;
+  margin-top: 26px;
+  background: url("/ylp/ornament.svg") center / contain no-repeat;
+}
+
+.game-logo--auth {
+  width: min(100%, 380px);
+  aspect-ratio: 380 / 257;
+}
+
+.game-logo--auth .logo-art {
+  background:
+    url("/ylp/auth-logo-face.svg") center bottom 6px / 98.9% 71.72% no-repeat,
+    url("/ylp/auth-logo-border.svg") center bottom 4px / 100% 73.39% no-repeat,
+    url("/ylp/auth-logo-shadow.svg") center bottom / 100% 73.39% no-repeat;
+}
+
+.game-logo--auth .logo-art::before,
+.game-logo--auth .logo-art::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  left: 33%;
+  width: 14%;
+  height: 30%;
+  transform: rotate(-14deg);
+  background: url("/ylp/auth-card-left.svg") center / contain no-repeat;
+}
+
+.game-logo--auth .logo-art::after {
+  top: 5%;
+  left: 42%;
+  transform: rotate(11deg);
+  background-image: url("/ylp/auth-card-right.svg");
+}
+
+.game-logo--auth .logo-yak { top: 29%; font-size: 14.4cqw; }
+.game-logo--auth .logo-phai { top: 48.6%; font-size: 19.7cqw; }
+.game-logo--auth :is(.logo-yak, .logo-phai) { text-shadow: none; }
+.game-logo--auth .logo-thai { top: 82%; font-size: 4.55cqw; }
+
+.auth-tagline { margin-top: 72px; font-size: 28px; font-weight: 700; }
+.auth-caption { margin-top: 8px; color: #c3ccaa; font-size: 18px; }
+.auth-screen .game-footer { color: #a5b498; }
+
+.auth-panel {
+  padding: 36px 36px 44px;
+  min-width: 0;
+  min-height: 743px;
+  color: var(--ink);
+  background: url("/ylp/form-surface.svg") center / 100% 100% no-repeat;
+}
+
+.auth-panel h1 {
+  padding-inline-end: 32px;
+  color: var(--red);
+  font-size: clamp(32px, 3vw, 42px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.auth-intro { margin-top: 4px; color: #526048; font-size: 20px; }
+.auth-form--login { margin-top: 34px; }
+.auth-form--register { margin-top: 12px; }
+
+.auth-fields { display: grid; gap: 10px; }
+.auth-form--login .auth-fields { gap: 24px; }
+.auth-field { display: grid; gap: 8px; min-width: 0; }
+.auth-field label { font-size: 20px; line-height: 28px; font-weight: 700; }
+
+.field-surface {
+  position: relative;
+  background:
+    url("/ylp/input-highlight.svg") center top 5px / calc(100% - 16px) 2px no-repeat,
+    url("/ylp/input-face.svg") center / calc(100% - 4px) calc(100% - 4px) no-repeat,
+    url("/ylp/input-border.svg") center / 100% 100% no-repeat;
+}
+
+.field-surface:focus-within {
+  background-image: url("/ylp/input-highlight.svg"), url("/ylp/input-face.svg"), url("/ylp/input-focus.svg");
+}
+
+.field-surface input {
+  display: block;
+  width: 100%;
+  height: 60px;
+  padding: 0 18px;
+  color: var(--cream);
+  font-size: 19px;
+}
+
+.field-surface input::placeholder { color: #e1dec5; }
+.field-surface input:focus-visible { outline: 0; }
+.field-surface:has(.password-toggle) input { padding-inline-end: 64px; }
+
+.password-toggle {
+  position: absolute;
+  inset: 8px 8px 8px auto;
+  width: 48px;
+  color: var(--cream);
+  background: url("/ylp/eye.svg") center / 40px 24px no-repeat;
+}
+
+.password-pair, .provider-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.form-options {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 24px 10px;
+  color: #526048;
+}
+
+.auth-form--login .form-options { margin-block: 28px 36px; }
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+}
+
+.checkbox-label input {
+  appearance: none;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  background:
+    url("/ylp/checkbox-face.svg") center / 18px 18px no-repeat,
+    url("/ylp/checkbox-border.svg") center / 24px 24px no-repeat;
+}
+
+.checkbox-label input:checked {
+  background: var(--green);
+}
+
+.checkbox-label input:checked::before {
+  content: "✓";
+  display: block;
+  color: var(--cream);
+  text-align: center;
+  font-weight: 700;
+}
+
+.text-action, .switch-flow a { color: var(--red); font-weight: 700; }
+.text-action:hover, .switch-flow a:hover { text-decoration: underline; }
+
+.submit-button {
+  width: 100%;
+  min-height: 72px;
+  padding-bottom: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  background:
+    url("/ylp/submit-highlight.svg") center top 4px / calc(100% - 24px) 3px no-repeat,
+    url("/ylp/submit-shade.svg") center bottom 9px / calc(100% - 20px) 4px no-repeat,
+    url("/ylp/submit-face.svg") center top / 100% calc(100% - 6px) no-repeat,
+    url("/ylp/submit-shadow.svg") center bottom / 100% calc(100% - 6px) no-repeat;
+}
+
+.provider-divider {
+  display: grid;
+  place-items: center;
+  min-height: 28px;
+  margin-block: 6px 11px;
+  color: #677056;
+  background:
+    url("/ylp/divider-mask.svg") center / 11% 26px no-repeat,
+    url("/ylp/divider-line.svg") center / 100% 1px no-repeat;
+}
+
+.provider-button {
+  min-height: 50px;
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 700;
+  background:
+    url("/ylp/provider-face.svg") center / calc(100% - 4px) calc(100% - 4px) no-repeat,
+    url("/ylp/provider-border.svg") center / 100% 100% no-repeat;
+}
+
+.auth-notice { color: var(--red); font-weight: 700; }
+.auth-notice:not(:empty) { margin-top: 14px; }
+
+.switch-flow {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 30px;
+  color: #5b674d;
+  font-size: 20px;
+}
+
+.switch-flow a { font-size: 22px; }
+
+@media (min-width: 901px) {
+  .home-screen {
+    --home-ui-scale: 0.8;
+    padding: calc(32px * var(--home-ui-scale))
+      clamp(calc(24px * var(--home-ui-scale)), 3.33vw, calc(48px * var(--home-ui-scale)))
+      calc(28px * var(--home-ui-scale));
+  }
+
+  .home-screen > :is(.game-header, .home-main, .game-footer) {
+    zoom: var(--home-ui-scale);
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-main { grid-template-columns: minmax(0, 592px); justify-content: center; }
+  .auth-brand { display: none; }
+}
+
+@media (max-height: 940px), (max-width: 560px) {
+  .auth-screen { padding-block: 12px; }
+  .auth-main { padding-block: 12px; }
+  .auth-panel { min-height: 0; padding-block: 24px; }
+  .auth-panel h1 { font-size: 32px; }
+  .auth-intro { font-size: 17px; }
+
+  .auth-form--login { margin-top: 16px; }
+  .auth-form--register { margin-top: 12px; }
+  .auth-fields { gap: 8px; }
+  .auth-form--login .auth-fields { gap: 12px; }
+  .auth-field { gap: 4px; }
+  .auth-field label { font-size: 17px; line-height: 24px; }
+  .field-surface input { height: 48px; font-size: 16px; }
+  .password-toggle { inset-block: 2px; }
+
+  .form-options,
+  .auth-form--login .form-options { margin-block: 12px 8px; }
+  .submit-button { min-height: 54px; font-size: 21px; }
+  .provider-divider { min-height: 22px; margin-block: 4px; }
+  .provider-button { min-height: 44px; font-size: 17px; }
+  .switch-flow { margin-top: 16px; }
+  .switch-flow, .switch-flow a { font-size: 18px; }
+}
+
+@media (max-width: 560px) {
+  .game-screen { padding: 16px; }
+  .home-brand span { display: none; }
+  .game-footer { font-size: 13px; }
+  .auth-panel { padding-inline: 20px; }
+  .password-pair { grid-template-columns: 1fr; gap: 10px; }
+  .provider-actions { gap: 12px; }
 }
