@@ -450,6 +450,7 @@ button, a { cursor: pointer; }
 }
 
 .auth-notice { color: var(--red); font-weight: 700; }
+.auth-notice--success { color: var(--green); }
 .auth-notice:not(:empty) { margin-top: 14px; }
 
 .switch-flow {

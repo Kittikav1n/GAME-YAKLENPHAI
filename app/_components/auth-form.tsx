@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type HTMLInputTypeAttribute } from "react";
+import { authClient } from "@/lib/auth-client";
 
 type FieldProps = {
   name: string;
@@ -42,20 +44,65 @@ function Field({ name, label, placeholder, autoComplete, type = "text" }: FieldP
 }
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const [notice, setNotice] = useState("");
+  const router = useRouter();
+  const [notice, setNotice] = useState<{ text: string; success?: boolean } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const isLogin = mode === "login";
+  const submitLabel = isLogin ? "เข้าสู่ระบบ" : "สร้างบัญชี";
+  const pendingLabel = isLogin ? "กำลังเข้าสู่ระบบ…" : "กำลังสร้างบัญชี…";
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!isLogin) {
-      const fields = new FormData(event.currentTarget);
-      if (fields.get("password") !== fields.get("confirmPassword")) {
-        setNotice("รหัสผ่านและรหัสผ่านยืนยันไม่ตรงกัน");
-        event.currentTarget.querySelector<HTMLInputElement>("#confirmPassword")?.focus();
+
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const name = String(fields.get("name") ?? "").trim();
+    const email = String(fields.get("email") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
+
+    if (!isLogin && !name) {
+      setNotice({ text: "กรุณากรอกชื่อที่แสดง" });
+      form.querySelector<HTMLInputElement>("#name")?.focus();
+      return;
+    }
+
+    if (!isLogin && password !== fields.get("confirmPassword")) {
+      setNotice({ text: "รหัสผ่านและรหัสผ่านยืนยันไม่ตรงกัน" });
+      form.querySelector<HTMLInputElement>("#confirmPassword")?.focus();
+      return;
+    }
+
+    setNotice(null);
+    setIsSubmitting(true);
+
+    try {
+      const { error } = isLogin
+        ? await authClient.signIn.email({ email, password, rememberMe: fields.has("remember") })
+        : await authClient.signUp.email({ name, email, password });
+
+      if (error) {
+        if (error.code === "INVALID_EMAIL_OR_PASSWORD") {
+          setNotice({ text: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+        } else {
+          const fallback = isLogin ? "เข้าสู่ระบบไม่สำเร็จ" : "สมัครสมาชิกไม่สำเร็จ";
+          setNotice({ text: error.message || fallback });
+        }
         return;
       }
+
+      form.reset();
+      if (isLogin) {
+        setNotice({ text: "เข้าสู่ระบบสำเร็จ", success: true });
+      } else {
+        router.replace("/login");
+      }
+    } catch {
+      setNotice({ text: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองอีกครั้ง" });
+    } finally {
+      setIsSubmitting(false);
     }
-    setNotice(isLogin ? "ระบบเข้าสู่ระบบยังไม่เปิดใช้งาน" : "ระบบสมัครสมาชิกยังไม่เปิดใช้งาน");
   }
 
   return (
@@ -63,12 +110,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <div className="auth-fields">
         {isLogin ? (
           <>
-            <Field name="username" label="ชื่อผู้ใช้หรืออีเมล" placeholder="ชื่อผู้ใช้ / อีเมล" autoComplete="username" />
+            <Field name="email" label="อีเมล" placeholder="name@example.com" autoComplete="username" type="email" />
             <Field name="password" label="รหัสผ่าน" placeholder="กรอกรหัสผ่าน" autoComplete="current-password" type="password" />
           </>
         ) : (
           <>
-            <Field name="username" label="ชื่อผู้ใช้" placeholder="ตั้งชื่อผู้ใช้" autoComplete="username" />
+            <Field name="name" label="ชื่อที่แสดง" placeholder="ชื่อ" autoComplete="nickname" />
             <Field name="email" label="อีเมล" placeholder="name@example.com" autoComplete="email" type="email" />
             <div className="password-pair">
               <Field name="password" label="รหัสผ่าน" placeholder="ตั้งรหัสผ่าน" autoComplete="new-password" type="password" />
@@ -84,22 +131,26 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {isLogin ? "จดจำการเข้าสู่ระบบ" : "ยอมรับเงื่อนไขและนโยบายความเป็นส่วนตัว"}
         </label>
         {isLogin && (
-          <button type="button" className="text-action" onClick={() => setNotice("ระบบรีเซ็ตรหัสผ่านยังไม่เปิดใช้งาน")}>
+          <button type="button" className="text-action" onClick={() => setNotice({ text: "ระบบรีเซ็ตรหัสผ่านยังไม่เปิดใช้งาน" })}>
             ลืมรหัสผ่าน?
           </button>
         )}
       </div>
 
-      <button className="submit-button" type="submit">{isLogin ? "เข้าสู่ระบบ" : "สร้างบัญชี"}</button>
+      <button className="submit-button" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? pendingLabel : submitLabel}
+      </button>
+      <p id="auth-notice" className={notice?.success ? "auth-notice auth-notice--success" : "auth-notice"} role="status">
+        {notice?.text}
+      </p>
       <div className="provider-divider"><span>หรือ</span></div>
       <div className="provider-actions">
         {["Google", "Facebook"].map((provider) => (
-          <button type="button" className="provider-button" key={provider} onClick={() => setNotice(`การใช้บัญชี ${provider} ยังไม่เปิดใช้งาน`)}>
+          <button type="button" className="provider-button" key={provider} onClick={() => setNotice({ text: `การใช้บัญชี ${provider} ยังไม่เปิดใช้งาน` })}>
             {provider}
           </button>
         ))}
       </div>
-      <p id="auth-notice" className="auth-notice" role="status">{notice}</p>
     </form>
   );
 }
