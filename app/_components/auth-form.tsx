@@ -94,7 +94,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
       form.reset();
       if (isLogin) {
-        setNotice({ text: "เข้าสู่ระบบสำเร็จ", success: true });
+        router.replace("/lobby");
       } else {
         router.replace("/login");
       }

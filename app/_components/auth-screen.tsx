@@ -1,8 +1,31 @@
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import { AuthForm } from "./auth-form";
 import { GameFooter, GameLogo, StreetScene } from "./game-brand";
 
-export function AuthScreen({ mode }: { mode: "login" | "register" }) {
+type AuthScreenProps = {mode: "login" | "register"};
+
+export function AuthScreen({ mode } : AuthScreenProps){
+  return(
+    <Suspense fallback = {<p>กำลังโหลด...</p>}>
+      <AuthContent mode = {mode}/>
+    </Suspense>
+  );
+}
+
+async function AuthContent({ mode } : AuthScreenProps) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (session){
+    redirect("/lobby");
+  }
+
+
   const isLogin = mode === "login";
 
   return (
