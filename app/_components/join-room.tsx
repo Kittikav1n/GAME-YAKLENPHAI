@@ -1,19 +1,20 @@
-"use client";
-
 import { useState, type FormEvent } from "react";
 
-export function JoinRoom() {
+export function JoinRoom({ onJoin, busy }: {
+  onJoin: (code: string) => Promise<boolean>;
+  busy: boolean;
+}) {
   const [roomCode, setRoomCode] = useState("");
+  const [invalid, setInvalid] = useState(false);
 
-  function handleJoinRoom(event: FormEvent<HTMLFormElement>) {
+  async function handleJoinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (!roomCode.trim()) {
-      alert("กรุณากรอกรหัสห้อง");
+    const code = roomCode.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) {
+      setInvalid(true);
       return;
     }
-
-    alert("ระบบเข้าร่วมห้องยังไม่เปิดใช้งาน");
+    if (await onJoin(code)) setRoomCode("");
   }
 
   return (
@@ -37,7 +38,12 @@ export function JoinRoom() {
           aria-label="รหัสห้อง"
           placeholder="ใส่รหัสห้อง"
           value={roomCode}
-          onChange={(event) => setRoomCode(event.target.value)}
+          disabled={busy}
+          aria-invalid={invalid}
+          onChange={(event) => {
+            setInvalid(false);
+            setRoomCode(event.target.value);
+          }}
           className="min-w-0 flex-1 border-2 border-[#52644d]
                      bg-[#102c24] px-4 py-3 text-lg
                      text-[#fff0cb] placeholder:text-[#82977e]
@@ -45,7 +51,7 @@ export function JoinRoom() {
         />
 
         <button
-          type="submit"
+          type="submit" disabled={busy}
           className="shrink-0 border-4 border-[#d5c49b]
                      bg-[#fff0cb] px-5 py-2 text-lg xl:w-[31%] xl:text-xl font-bold
                      text-[#193b31] shadow-[0_5px_0_#102c24]
@@ -54,6 +60,7 @@ export function JoinRoom() {
           เข้าร่วมห้อง
         </button>
       </form>
+      {invalid && <p role="alert" className="mt-3 text-[#edb74f]">กรอกรหัส 6 ตัว โดยใช้ตัวอักษรอังกฤษหรือตัวเลข</p>}
 
     </section>
   );

@@ -24,9 +24,7 @@ export function LobbyNavbar({ name }: LobbyNavbarProps) {
                 <Link href="/lobby" className="border-b-4 border-[#edb74f] px-2 py-2 font-bold">
                     หน้าแรก
                 </Link>
-                <button type="button" disabled>
-                    ห้องของฉัน
-                </button>
+                <a href="#my-room">ห้องของฉัน</a>
                 <button type="button" disabled>
                     วิธีเล่น
                 </button>

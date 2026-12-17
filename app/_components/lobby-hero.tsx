@@ -1,4 +1,4 @@
-export function LobbyHero() {
+export function LobbyHero({ onCreate }: { onCreate?: () => void }) {
     return (
         <section className="flex flex-col gap-5 pt-2
                         md:flex-row md:items-center md:justify-between">
@@ -24,7 +24,8 @@ export function LobbyHero() {
             {/* Create Room Button */}
             <button
                 type="button"
-                disabled
+                disabled={!onCreate}
+                onClick={onCreate}
                 className="flex min-h-14 w-full shrink-0 items-center
                    justify-center gap-6 border-4 border-[#f8ce76]
                    bg-[#edb74f] px-6 py-2 text-xl xl:py-3 xl:text-2xl font-bold

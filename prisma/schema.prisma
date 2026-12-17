@@ -1,11 +1,7 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -13,27 +9,28 @@ datasource db {
 }
 
 model User {
-  id              String    @id
+  id              String         @id
   name            String
-  email           String
-  emailVerified   Boolean   @default(false)
+  email           String         @unique
+  emailVerified   Boolean        @default(false)
   image           String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  username        String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  username        String?        @unique
   displayUsername String?
-  sessions        Session[]
   accounts        Account[]
+  match_player    match_player[]
+  room            Room[]
+  memberships     RoomMember[]
+  sessions        Session[]
 
-  @@unique([email])
-  @@unique([username])
   @@map("user")
 }
 
 model Session {
   id        String   @id
   expiresAt DateTime
-  token     String
+  token     String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
@@ -41,7 +38,6 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@index([userId])
   @@map("session")
 }
@@ -51,7 +47,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -61,6 +56,7 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("account")
@@ -76,4 +72,131 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Room {
+  id         String       @id @default(cuid())
+  roomCode   String       @unique @db.VarChar(6)
+  gameCode   String
+  hostUserId String
+  status     RoomStatus   @default(WAITING)
+  maxPlayers Int
+  settings   Json         @default("{}")
+  createdAt  DateTime     @default(now())
+  closedAt   DateTime?
+  match      match[]
+  game       game         @relation(fields: [gameCode], references: [code])
+  user       User         @relation(fields: [hostUserId], references: [id])
+  members    RoomMember[]
+
+  @@index([gameCode, status])
+  @@index([hostUserId, status])
+  @@map("room")
+}
+
+model RoomMember {
+  roomId   String
+  userId   String
+  seatNo   Int?
+  isReady  Boolean   @default(false)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  room     Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+  @@unique([roomId, seatNo])
+  @@index([userId, leftAt])
+  @@map("room_member")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model game {
+  code       String  @id
+  name       String
+  minPlayers Int
+  maxPlayers Int
+  isEnabled  Boolean @default(true)
+  match      match[]
+  room       Room[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model match {
+  id            String         @id
+  roomId        String         @unique(map: "match_one_active_per_room", where: raw("(status = 'IN_PROGRESS'::\"MatchStatus\")"))
+  gameCode      String
+  status        MatchStatus    @default(IN_PROGRESS)
+  rulesSnapshot Json
+  startedAt     DateTime       @default(now())
+  endedAt       DateTime?
+  game          game           @relation(fields: [gameCode], references: [code])
+  room          Room           @relation(fields: [roomId], references: [id])
+  match_player  match_player[]
+  round         round[]
+
+  @@index([gameCode, startedAt])
+  @@index([roomId, startedAt])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model match_player {
+  matchId      String
+  userId       String
+  seatNo       Int
+  totalScore   Int            @default(0)
+  placement    Int?
+  match        match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id])
+  round_result round_result[]
+
+  @@id([matchId, userId])
+  @@unique([matchId, seatNo])
+  @@index([userId])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model round {
+  matchId      String         @unique(map: "round_one_active_per_match", where: raw("(status = 'IN_PROGRESS'::\"RoundStatus\")"))
+  roundNo      Int
+  status       RoundStatus    @default(IN_PROGRESS)
+  state        Json
+  version      Int            @default(0)
+  startedAt    DateTime       @default(now())
+  endedAt      DateTime?
+  match        match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  round_result round_result[]
+
+  @@id([matchId, roundNo])
+}
+
+model round_result {
+  matchId      String
+  roundNo      Int
+  userId       String
+  scoreDelta   Int
+  details      Json?
+  round        round        @relation(fields: [matchId, roundNo], references: [matchId, roundNo], onDelete: Cascade, onUpdate: Restrict)
+  match_player match_player @relation(fields: [matchId, userId], references: [matchId, userId], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([matchId, roundNo, userId])
+  @@index([matchId, userId])
+}
+
+enum RoomStatus {
+  WAITING
+  PLAYING
+  CLOSED
+}
+
+enum MatchStatus {
+  IN_PROGRESS
+  FINISHED
+  CANCELLED
+}
+
+enum RoundStatus {
+  IN_PROGRESS
+  FINISHED
+  CANCELLED
 }

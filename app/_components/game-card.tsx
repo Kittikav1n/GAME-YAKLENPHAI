@@ -4,12 +4,14 @@ type GameCardProps = {
     number: string;
     title: string;
     description: string;
+    onSelect: () => void;
 };
 
 export function GameCard({
     number,
     title,
     description,
+    onSelect,
 }: GameCardProps) {
     return (
         <article
@@ -59,7 +61,8 @@ export function GameCard({
             {/* Select Game */}
             <button
                 type="button"
-                disabled
+                onClick={onSelect}
+                aria-label={`เลือกเกม${title}`}
                 className="w-full border-4 border-[#8c2c25]
                    bg-[#a5342d] py-2 text-lg xl:py-3 xl:text-xl font-bold
                    text-[#fff0cb]
