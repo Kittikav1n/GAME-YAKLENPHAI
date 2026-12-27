@@ -41,6 +41,7 @@ export async function updateTable(code: string, action: "ready" | "unready" | "s
     }
     if (room.status !== "WAITING") return "ห้องนี้ไม่ได้อยู่ในช่วงรอผู้เล่น";
     if (action === "ready" || action === "unready") {
+      if (host) return "เจ้าห้องพร้อมโดยอัตโนมัติ";
       await tx.roomMember.update({
         where: { roomId_userId: { roomId, userId } }, data: { isReady: action === "ready" },
       });
@@ -48,7 +49,7 @@ export async function updateTable(code: string, action: "ready" | "unready" | "s
     }
     if (action !== "start" || !host) return "เฉพาะเจ้าห้องเท่านั้นที่เริ่มเกมได้";
     if (!room.game.isEnabled) return "เกมนี้ปิดให้บริการ";
-    if (room.members.length < room.game.minPlayers || room.members.some(m => !m.isReady || !m.seatNo)) {
+    if (room.members.length < room.game.minPlayers || room.members.some(m => (m.userId !== userId && !m.isReady) || !m.seatNo)) {
       return "รอให้ผู้เล่นครบขั้นต่ำและทุกคนกดพร้อม";
     }
     await tx.match.create({

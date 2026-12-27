@@ -46,7 +46,7 @@ async function RoomContent({ params }: Props) {
     <WaitingRoom key={code} code={code} game={room.game} capacity={room.maxPlayers}
       playing={room.status === "PLAYING"} matchId={room.match[0]?.id}
       players={room.members.map(member => ({
-        name: member.user.name, seat: member.seatNo, ready: member.isReady,
+        name: member.user.name, seat: member.seatNo, ready: member.userId === room.hostUserId || member.isReady,
         host: member.userId === room.hostUserId, me: member.userId === userId,
       }))}
     />

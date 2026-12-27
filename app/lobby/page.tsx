@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { roomCapacity } from "@/lib/room-rules";
 import { prisma } from "@/lib/prisma";
 import { LobbyRooms } from "@/app/_components/lobby-rooms";
 import { GameFooter } from "@/app/_components/game-brand";
@@ -40,7 +41,7 @@ async function LobbyContent() {
 
             <LobbyNavbar name={session.user.name} />
 
-            <LobbyRooms games={games} />
+            <LobbyRooms games={games.map(game => ({ ...game, maxPlayers: roomCapacity(game) }))} />
             <div className="border-t border-[#cfcaaa]/40 pt-4 drop-shadow-[0_2px_3px_#000]">
                 <GameFooter auth />
             </div>

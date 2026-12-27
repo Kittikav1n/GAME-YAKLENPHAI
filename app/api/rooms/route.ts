@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { notifyRoomsChanged } from "@/lib/room-events";
+import { roomCapacity } from "@/lib/room-rules";
 import { prisma } from "@/lib/prisma";
 import { generateRoomCode } from "@/lib/room-code";
 import { Prisma } from "@/generated/prisma/client";
@@ -55,9 +56,10 @@ export async function POST(request: Request) {
         );
     }
 
-    if (maxPlayers < game.minPlayers || maxPlayers > game.maxPlayers) {
+    const limit = roomCapacity(game);
+    if (maxPlayers < game.minPlayers || maxPlayers > limit) {
         return NextResponse.json(
-            { message: `เกม${game.name} รองรับผู้เล่น ${game.minPlayers}-${game.maxPlayers} คน` },
+            { message: `เกม${game.name} รองรับผู้เล่น ${game.minPlayers}-${limit} คน` },
             { status: 400 }
         );
     }
@@ -153,7 +155,7 @@ export async function GET(request: Request) {
         maxPlayers: room.maxPlayers,
         isHost: room.hostUserId === userId,
         seatNo,
-        isReady,
+        isReady: room.hostUserId === userId || isReady,
     }));
 
     return NextResponse.json({ rooms }, {

@@ -1,0 +1,114 @@
+.room {
+  min-height: 100dvh;
+  background: linear-gradient(#072a2277, #20140e44 45%, #062f27 98%), url("/ylp/lobby-background.png") center/cover;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  font-weight: 700;
+}
+.header, .info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #082f25;
+  border: 2px solid #ac8c49;
+  padding: 8px 3%;
+}
+.header h1 { font-size: clamp(18px, 2.2vw, 30px); }
+.header small, .header span { font-size: 14px; color: var(--gold); }
+.info { width: min(96%, 620px); margin: 12px auto; padding: 5px 10px; }
+.info button, .actions button {
+  color: #102c24;
+  background: var(--gold);
+  border: 2px solid #ffda86;
+  padding: 5px 14px;
+  box-shadow: 0 4px #785428;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  width: min(96%, 980px);
+  min-height: 340px;
+  margin: 0 auto;
+}
+.table {
+  position: absolute;
+  inset: 17% 15%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.table::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/ylp/room-table.svg") center/100% 100% no-repeat;
+  filter: drop-shadow(0 16px 14px #100c0899);
+}
+.table strong { max-width: 50%; background: var(--cream); padding: 6px 10px; color: var(--ink); }
+.seats {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+}
+.seats li { width: min(94%, 162px); grid-column: span 2; grid-row: 1; }
+.seats li:first-child { grid-area: 3 / 3 / 4 / 5; }
+.seats[data-size="2"] li:last-child { grid-column: 3 / 5; }
+.seats[data-size="3"] li:nth-child(2), .seats[data-size="5"] li:nth-child(3) { grid-column: 2 / 4; }
+.seats[data-size="4"] li:nth-child(3) { grid-column: 3 / 5; }
+.seats:is([data-size="4"],[data-size="5"],[data-size="6"]) li:nth-child(2) { grid-area: 2 / 1 / 3 / 3; }
+.seats:is([data-size="4"],[data-size="5"],[data-size="6"]) li:last-child { grid-area: 2 / 5 / 3 / 7; }
+/* Legacy rooms created before the six-player cap. */
+.seats:is([data-size="7"],[data-size="8"],[data-size="9"]) li { grid-row: auto; }
+.stage:has([data-size="7"],[data-size="8"],[data-size="9"]) .table strong { display: none; }
+.player, .invite {
+  position: relative;
+  background: var(--cream);
+  border: 2px solid #c3a15c;
+  box-shadow: 0 5px #482917;
+  color: #142e24;
+  font-size: clamp(14px, 1.8vw, 20px);
+}
+.player strong { display: block; padding: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player span { color: #874804; display: block; padding: 4px; font-size: .9em; }
+.player small { position: absolute; bottom: 100%; left: 20%; width: 60%; background: var(--red); color: var(--cream); }
+.player .host { background: #174134; color: var(--gold); }
+.player .ready { color: #176431; }
+.invite { width: 100%; min-height: 46px; }
+.footer { color: var(--gold); padding: 12px 10px 20px; }
+.actions { display: grid; grid-template-columns: 1fr min(48%, 420px) 1fr; align-items: center; gap: 12px; margin-bottom: 12px; }
+.actions button { grid-column: 2; font-size: 22px; padding: 10px; }
+.actions button:disabled { opacity: .62; cursor: default; }
+.actions .leave { grid-column: 3; justify-self: start; background: #112f28; color: var(--cream); font-size: 16px; box-shadow: none; }
+@media (max-width: 640px) {
+  .header, .info { font-size: 13px; }
+  .header span { font-size: 11px; }
+  .header small { display: none; }
+  .info button { padding: 6px; }
+  .actions { grid-template-columns: 2fr 1fr; }
+  .actions button, .actions .leave { grid-column: auto; width: 100%; padding: 8px 1px; }
+  .table strong { max-width: 42%; font-size: 13px; padding: 4px; }
+}
+
+.header h1::before, .header h1::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0 14px;
+  background: url("/ylp/ornament.svg") center/contain no-repeat;
+}
+.player, .invite, .actions button, .info button, .table strong {
+  clip-path: polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));
+}
+.player:has(small) { clip-path: none; }
+.seats li { filter: drop-shadow(0 5px 1px #130f0ab3); }
+@media (max-width:640px) {
+  .header h1::before,.header h1::after { display: none; }
+  .table { inset: 17% 6%; }
+}
